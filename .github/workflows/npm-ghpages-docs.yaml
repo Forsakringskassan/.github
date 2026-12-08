@@ -1,7 +1,14 @@
 name: NPM GH-Pages Docs
 concurrency: deploy-${{ github.ref }}
 
-on: [workflow_call]
+on:
+  workflow_call:
+    inputs:
+      docs-dir:
+        description: Directory containing the generated documentation, relative to the repository root.
+        type: string
+        required: false
+        default: public
 
 jobs:
   check-docs-script:
@@ -71,8 +78,10 @@ jobs:
               git rm -rf pages/${VERSION}
           fi
       - name: Create tagged release
+        env:
+          DOCS_DIR: ${{ inputs.docs-dir }}
         run: |
-          rsync -a public/ pages/${VERSION}
+          rsync -a "${DOCS_DIR%/}/" "pages/${VERSION}"
           git add -f pages/${VERSION}
       - name: Create version metadata
         run: |
